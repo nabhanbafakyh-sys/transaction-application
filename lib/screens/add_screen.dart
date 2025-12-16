@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../model/transaction_model.dart';
 
 class AddScreen extends StatefulWidget {
@@ -18,10 +19,12 @@ class _AddScreenState extends State<AddScreen> {
 
   String type = "Income";
   String category = "General";
+  Box<Transactionmodel>? transactionBox;
 
   @override
   void initState() {
     super.initState();
+    _openUserBox();
     if (widget.editData != null) {
       titleController.text = widget.editData!.title;
       amountController.text = widget.editData!.amount.toString();
@@ -30,9 +33,22 @@ class _AddScreenState extends State<AddScreen> {
     }
   }
 
+  Future<void> _openUserBox() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String user = prefs.getString("currentUser")!;
+
+    final box = Hive.box<Transactionmodel>('transactionBox_$user');
+
+    setState(() {
+      transactionBox = box;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final box = Hive.box<Transactionmodel>('transactionBox');
+    if (transactionBox == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -110,7 +126,7 @@ class _AddScreenState extends State<AddScreen> {
                 if (title.isEmpty || amount == 0) return;
 
                 if (widget.editData == null) {
-                  box.add(
+                  transactionBox!.add(
                     Transactionmodel(
                       title: title,
                       amount: amount,

@@ -27,3 +27,6 @@ class Transactionmodel extends HiveObject {
     required this.date,
   });
 }
+
+
+  

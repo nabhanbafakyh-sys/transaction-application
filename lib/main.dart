@@ -12,12 +12,14 @@ void main() async {
   await Hive.initFlutter();
   Hive.registerAdapter(TransactionmodelAdapter());
   Hive.registerAdapter(UserModelAdapter());
-  await Hive.openBox<Transactionmodel>('transactionBox');
   await Hive.openBox<UserModel>('userbox');
 
   SharedPreferences prefs = await SharedPreferences.getInstance();
   bool loggedIn = prefs.getBool("loggedIn") ?? false;
-
+  String? currentuser = prefs.getString("currentuser");
+  if (loggedIn && currentuser != null) {
+    await Hive.openBox<Transactionmodel>('transaction_$currentuser');
+  }
   runApp(MyApp(isLoggedIn: loggedIn));
 }
 
@@ -29,10 +31,10 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: isLoggedIn ? const Bottompage() : const LoginPage(),
+      home: isLoggedIn ? Bottompage() : LoginPage(),
       routes: {
-        '/login': (context) => const LoginPage(),
-        '/home': (context) => const Bottompage(),
+        '/login': (context) => LoginPage(),
+        '/home': (context) => Bottompage(),
       },
     );
   }

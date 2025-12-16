@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../model/transaction_model.dart';
 import 'add_screen.dart';
 
@@ -12,6 +13,24 @@ class HistoryScreen extends StatefulWidget {
 
 class _HistoryScreenState extends State<HistoryScreen> {
   String selectedFilter = "All";
+  Box<Transactionmodel>? transactionBox;
+
+  @override
+  void initState() {
+    super.initState();
+    _openUserBox();
+  }
+
+  Future<void> _openUserBox() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String user = prefs.getString("currentUser")!;
+
+    final box = Hive.box<Transactionmodel>('transactionBox_$user');
+
+    setState(() {
+      transactionBox = box;
+    });
+  }
 
   bool isToday(DateTime date) {
     final now = DateTime.now();
@@ -33,7 +52,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final box = Hive.box<Transactionmodel>('transactionBox');
+    if (transactionBox == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -56,7 +77,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
           Expanded(
             child: ValueListenableBuilder(
-              valueListenable: box.listenable(),
+              valueListenable: transactionBox!.listenable(),
               builder: (context, Box<Transactionmodel> box, _) {
                 List<Transactionmodel> items = box.values
                     .toList()

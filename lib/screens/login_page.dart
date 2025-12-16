@@ -26,6 +26,7 @@ class _LoginPageState extends State<LoginPage> {
     }
     SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setBool("loggedIn", true);
+    await prefs.setString('currentuser', email);
     if (!mounted) return;
     Navigator.pushReplacementNamed(context, '/home');
   }
